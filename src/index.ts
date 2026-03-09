@@ -15,7 +15,8 @@ app.use(morgan('dev'));
 
 
 app.use(cors({
-  origin: FRONTEND,
+  //origin: FRONTEND,
+  origin: true,
   credentials: true
 }));
 

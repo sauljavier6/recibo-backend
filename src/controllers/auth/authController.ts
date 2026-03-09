@@ -4,21 +4,17 @@ import sequelize from "../../config/database";
 import Email from "../../models/Email";
 import Rol from "../../models/Rol";
 import User from "../../models/Users";
-import Phone from "../../models/Phone";
 import { Request, Response } from "express";
 import crypto from "crypto";
 import { sendPasswordResetEmail } from "../../services/email.service";
 
 export const register = async (req: Request, res: Response) => {
-  const { fullName, customerNumber, rfc, phone, email, password } = req.body;
-
-  const profileImage = req.file?.filename || "default.png";
-
-  console.log('profileImage', profileImage)
+  const { numeroEmp, nombre, email, password } = req.body;
 
   const t = await sequelize.transaction();
 
   try {
+    // 🔹 Validar si el correo ya existe
     const emailExists = await Email.findOne({
       where: { Description: email },
       transaction: t,
@@ -28,36 +24,22 @@ export const register = async (req: Request, res: Response) => {
       throw new Error("Correo ya existe");
     }
 
-    const phoneExists = await Phone.findOne({
-      where: { Description: phone },
-      transaction: t,
-    });
-
-    if (phoneExists) {
-      throw new Error("Teléfono ya existe");
-    }
-
+    // 🔹 Crear registro de correo
     const emailRecord = await Email.create(
       { Description: email, State: true },
       { transaction: t },
     );
 
-    const phoneRecord = await Phone.create(
-      { Description: phone, State: true },
-      { transaction: t },
-    );
-
+    // 🔹 Hashear contraseña
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // 🔹 Crear usuario
     const userRecord = await User.create(
       {
-        Name: fullName,
+        Name: nombre,
         ID_Rol: 5,
         ID_Email: emailRecord.ID_Email,
-        ID_Phone: phoneRecord.ID_Phone,
-        RFC: rfc,
-        Imagen: profileImage,
-        ID_Netsuite: customerNumber, 
+        ID_Netsuite: numeroEmp,
         Password: hashedPassword,
         State: true,
       },
@@ -116,13 +98,12 @@ export const login = async (req: Request, res: Response) => {
       {
         id: user.ID_User,
         name: user.Name,
-        imagen: user.Imagen,
         role: user.ID_Rol,
         roleName: rol.Description,
         netsuiteId: user.ID_Netsuite,
       },
       process.env.JWT_SECRET as string,
-      { expiresIn: "1m" },
+      { expiresIn: "15m" },
     );
 
     const refreshToken = jwt.sign(
@@ -133,15 +114,9 @@ export const login = async (req: Request, res: Response) => {
       },
     );
 
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: "lax",
-      maxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000,
-    });
-
     return res.json({
       accessToken,
+      refreshToken,
       message: "Inicio de sesión exitoso",
     });
   } catch (error) {
@@ -150,15 +125,15 @@ export const login = async (req: Request, res: Response) => {
 };
 
 export const refreshAccessToken = async (req: Request, res: Response) => {
-  const token = req.cookies.refreshToken;
+  const { refreshToken } = req.body;
 
-  if (!token) {
+  if (!refreshToken) {
     return res.status(401).json({ message: "No autorizado" });
   }
 
   try {
     const payload = jwt.verify(
-      token,
+      refreshToken,
       process.env.JWT_REFRESH_SECRET as string,
     ) as any;
 
@@ -174,7 +149,6 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
       {
         id: user.ID_User,
         name: user.Name,
-        imagen: user.Imagen,
         role: user.ID_Rol,
         roleName: rol?.Description,
         netsuiteId: user.ID_Netsuite,
@@ -189,8 +163,7 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
   }
 };
 
-export const logout = (req: Request, res: Response) => {
-  res.clearCookie("refreshToken");
+export const logout = async (req: Request, res: Response) => {
   return res.json({ message: "Sesión cerrada correctamente" });
 };
 

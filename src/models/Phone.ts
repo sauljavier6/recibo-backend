@@ -1,6 +1,5 @@
 // @/models.ts
 import { Table, Model, Column, DataType, PrimaryKey, AutoIncrement, HasMany } from "sequelize-typescript";
-import User from "./Users";
 
 @Table({ tableName: "Phone" })
 export default class Phone extends Model {
@@ -24,6 +23,4 @@ export default class Phone extends Model {
   })
   declare State: boolean;
 
-  @HasMany(() => User)
-  user?: User[];
 }

@@ -8,9 +8,9 @@ import { resizeProfileImage } from '../../middlewares/resizeProfileImage ';
 const router = express.Router();
 
 router.post('/login', login);
-router.post('/register',uploadProfile, resizeProfileImage, register);
+router.post('/register', register);
 router.post('/refresh', refreshAccessToken);
-router.post("/logout", verifyAccessToken, logout);
+router.post("/logout", logout);
 router.post("/forgot-password", requestPasswordReset);
 router.post("/reset-password", resetPassword);
 
