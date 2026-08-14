@@ -8,14 +8,12 @@ import cookieParser from 'cookie-parser';
 import path from "path"; 
 
 dotenv.config();
-const FRONTEND = process.env.FRONTEND_ORIGINS;
 
 const app = express();
 app.use(morgan('dev'));
 
 
 app.use(cors({
-  //origin: FRONTEND,
   origin: true,
   credentials: true
 }));

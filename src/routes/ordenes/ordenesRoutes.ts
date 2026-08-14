@@ -1,9 +1,12 @@
 // src/routes/authRoutes.ts
 import express from 'express';
-import { getOrdenes } from '../../controllers/ordenes/OrdenesController';
+import { getOrdenByTranid, getOrdenes, getOrderWithLinesByTranid, postDataRecepcion } from '../../controllers/ordenes/OrdenesController';
 
 const router = express.Router();
 
-router.get('/ordenes', getOrdenes);
+router.get('/', getOrdenes);
+router.get('/bytranid', getOrdenByTranid);
+router.get('/withlines', getOrderWithLinesByTranid);
+router.post('/', postDataRecepcion);
 
 export default router;

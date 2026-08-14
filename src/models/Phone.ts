@@ -19,7 +19,6 @@ export default class Phone extends Model {
   @Column({
     type: DataType.BOOLEAN,
     allowNull: true,
-    defaultValue: true,
   })
   declare State: boolean;
 

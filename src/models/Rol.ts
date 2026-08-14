@@ -20,7 +20,6 @@ export default class Rol extends Model {
   @Column({
     type: DataType.BOOLEAN,
     allowNull: true,
-    defaultValue: true,
   })
   declare State: boolean;
 

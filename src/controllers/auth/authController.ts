@@ -11,6 +11,8 @@ import { sendPasswordResetEmail } from "../../services/email.service";
 export const register = async (req: Request, res: Response) => {
   const { numeroEmp, nombre, email, password } = req.body;
 
+  console.log(numeroEmp, nombre, email, password)
+
   const t = await sequelize.transaction();
 
   try {
@@ -37,7 +39,7 @@ export const register = async (req: Request, res: Response) => {
     const userRecord = await User.create(
       {
         Name: nombre,
-        ID_Rol: 5,
+        ID_Rol: 4,
         ID_Email: emailRecord.ID_Email,
         ID_Netsuite: numeroEmp,
         Password: hashedPassword,
@@ -57,7 +59,7 @@ export const register = async (req: Request, res: Response) => {
     });
   } catch (error) {
     await t.rollback();
-
+    console.error("Error registro:", error);
     return res.status(400).json({
       message: error instanceof Error ? error.message : "Error en el servidor",
     });
@@ -66,6 +68,7 @@ export const register = async (req: Request, res: Response) => {
 
 export const login = async (req: Request, res: Response) => {
   const { email, password, rememberMe } = req.body;
+  console.log('Entro al login')
 
   try {
     const emailData = await Email.findOne({
